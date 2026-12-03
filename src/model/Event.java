@@ -17,14 +17,15 @@ public class Event implements Validatable {
     private String status;
     private String remarks;
     private String organizerName;
+    private String department;
     private Venue venue;                                // association "held at"
     private Feedback[] feedbacks = new Feedback[50];    // aggregation "collects"
     private int feedbackCount = 0;
     private String validationMessage = "";
 
-    // Constructor 1: paid event
+    // Constructor 1: paid event with department
     public Event(int eventId, String title, String startTime, int hoursToStart,
-                 int capacity, double fee, Venue venue) {
+                 int capacity, double fee, Venue venue, String department) {
         this.eventId = eventId;
         this.title = title;
         this.startTime = startTime;
@@ -32,14 +33,21 @@ public class Event implements Validatable {
         this.capacity = capacity;
         this.fee = fee;
         this.venue = venue;
+        this.department = (department == null || department.trim().isEmpty()) ? "General" : department.trim();
         this.seatsTaken = 0;
         this.status = "DRAFT";
         this.remarks = "";
     }
 
-    // Constructor 2 (overloaded): free event, fee = 0
+    // Constructor 2 (overloaded): paid event (default department)
+    public Event(int eventId, String title, String startTime, int hoursToStart,
+                 int capacity, double fee, Venue venue) {
+        this(eventId, title, startTime, hoursToStart, capacity, fee, venue, "General");
+    }
+
+    // Constructor 3 (overloaded): free event, fee = 0
     public Event(int eventId, String title, String startTime, int hoursToStart, int capacity, Venue venue) {
-        this(eventId, title, startTime, hoursToStart, capacity, 0.0, venue);
+        this(eventId, title, startTime, hoursToStart, capacity, 0.0, venue, "General");
     }
 
     // ---------- Validatable ----------
@@ -140,7 +148,7 @@ public class Event implements Validatable {
         } else {
             price = "Free";
         }
-        return "#" + eventId + " " + title + " | " + startTime + " @ " + venue.getName()
+        return "#" + eventId + " " + title + " [" + department + "] | " + startTime + " @ " + venue.getName()
              + " | " + price + " | seats " + seatsTaken + "/" + capacity + " | " + status;
     }
 
@@ -174,6 +182,9 @@ public class Event implements Validatable {
 
     public String getOrganizerName() { return organizerName; }
     public void setOrganizerName(String organizerName) { this.organizerName = organizerName; }
+
+    public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
 
     public Venue getVenue() { return venue; }
     public void setVenue(Venue venue) { this.venue = venue; }
