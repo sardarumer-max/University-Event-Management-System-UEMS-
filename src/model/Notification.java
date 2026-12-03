@@ -10,12 +10,14 @@ public abstract class Notification {
     private String message;
     private String status;
     private User recipient;          // association "sent to" (Notification -> User)
+    private String formattedContent;
 
     public Notification(int notificationId, User recipient, String message) {
         this.notificationId = notificationId;
         this.recipient = recipient;
         this.message = message;
         this.status = "CREATED";
+        this.formattedContent = "";
     }
 
     /** Each channel delivers the message in its own way. */
@@ -40,4 +42,7 @@ public abstract class Notification {
 
     public User getRecipient() { return recipient; }
     public void setRecipient(User recipient) { this.recipient = recipient; }
+
+    public String getFormattedContent() { return formattedContent; }
+    protected void setFormattedContent(String formattedContent) { this.formattedContent = formattedContent; }
 }

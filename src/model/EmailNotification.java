@@ -19,12 +19,12 @@ public class EmailNotification extends Notification {
     @Override
     public boolean send() {
         String body = super.formatMessage(getMessage());        // super in a method
-        System.out.println("  [EMAIL via " + smtpHost + "] To: " + emailAddress);
-        System.out.println("     Subject: " + subject);
-        System.out.println("     " + body);
+        String text = "[EMAIL via " + smtpHost + "] To: " + emailAddress
+                + " | Subject: " + subject + " | " + body;
         if (attachmentPath.length() > 0) {
-            System.out.println("     Attachment: " + attachmentPath);
+            text += " | Attachment: " + attachmentPath;
         }
+        setFormattedContent(text);
         markDelivered();
         return true;
     }

@@ -7,6 +7,7 @@ public class EventOrganizer extends User {
     private String phone;
     private String societyName;
     private boolean active;
+    private String lastErrorMessage;
 
     public EventOrganizer(int userId, String name, String email, String password,
                           String designation, String phone, String societyName) {
@@ -15,6 +16,7 @@ public class EventOrganizer extends User {
         this.phone = phone;
         this.societyName = societyName;
         this.active = true;
+        this.lastErrorMessage = "";
     }
 
     @Override
@@ -35,18 +37,26 @@ public class EventOrganizer extends User {
      */
     public Event createProposal(int eventId, String title, String startTime, int hoursToStart,
                                 int capacity, double fee, Venue venue) {
+        return createProposal(eventId, title, startTime, hoursToStart, capacity, fee, venue, "General");
+    }
+
+    /** Overloaded proposal creator accepting department/category for OCP department filtering. */
+    public Event createProposal(int eventId, String title, String startTime, int hoursToStart,
+                                int capacity, double fee, Venue venue, String department) {
+        lastErrorMessage = "";
         if (!active) {
-            System.out.println("  Your organizer account is not active.");
+            lastErrorMessage = "Your organizer account is not active.";
             return null;
         }
-        if (!venue.isAvailable(startTime)) {                       // UC-08
-            System.out.println("  Venue " + venue.getName() + " is already booked at " + startTime + ".");
+        if (venue == null || !venue.isAvailable(startTime)) {        // UC-08
+            lastErrorMessage = (venue == null) ? "Invalid venue selected."
+                    : "Venue " + venue.getName() + " is already booked at " + startTime + ".";
             return null;
         }
-        Event e = new Event(eventId, title, startTime, hoursToStart, capacity, fee, venue);
+        Event e = new Event(eventId, title, startTime, hoursToStart, capacity, fee, venue, department);
         e.setOrganizerName(getName());
         if (!e.submit()) {                                         // validate() + status PENDING
-            System.out.println("  Proposal not valid: " + e.getValidationMessage());
+            lastErrorMessage = "Proposal not valid: " + e.getValidationMessage();
             return null;
         }
         venue.hold(eventId, startTime);
@@ -65,18 +75,20 @@ public class EventOrganizer extends User {
         return false;
     }
 
-    /** FR-12 / UC-12: prints a certificate for every participant marked present. */
+    /** FR-12 / UC-12: counts certificates generated for participants marked present (no console I/O in model). */
     public int issueCertificates(Registration[] regs, int count, Event event) {
         int issued = 0;
         for (int i = 0; i < count; i++) {
             Attendance a = regs[i].getAttendance();
             if (regs[i].getEvent() == event && a != null && a.isPresent()) {
-                System.out.println("  " + a.generateCertificate(regs[i].getStudent().getName(), event.getTitle()));
+                a.generateCertificate(regs[i].getStudent().getName(), event.getTitle());
                 issued++;
             }
         }
         return issued;
     }
+
+    public String getLastErrorMessage() { return lastErrorMessage; }
 
     public String getDesignation() { return designation; }
     public void setDesignation(String designation) { this.designation = designation; }

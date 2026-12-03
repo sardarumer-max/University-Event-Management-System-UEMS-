@@ -16,7 +16,8 @@ public class SMSNotification extends Notification {
 
     @Override
     public boolean send() {
-        System.out.println("  [SMS from " + senderId + "] To: " + phoneNumber + " -> " + truncate());
+        String text = "[SMS from " + senderId + "] To: " + phoneNumber + " -> " + truncate();
+        setFormattedContent(text);
         markDelivered();
         return true;
     }

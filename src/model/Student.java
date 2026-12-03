@@ -42,46 +42,25 @@ public class Student extends User {
         return super.toString() + " Roll no: " + rollNo;   // super in a method
     }
 
+    private String lastFeedbackMessage = "";
+
     // ---------- operations from the class diagram ----------
-
-    /** FR-05: search by keyword in the title (array is passed to the method). */
-    public int searchEvents(Event[] events, int count, String keyword) {
-        int found = 0;
-        String key = keyword.toLowerCase();
-        for (int i = 0; i < count; i++) {
-            boolean published = events[i].getStatus().equals("OPEN") || events[i].getStatus().equals("FULL");
-            if (published && events[i].getTitle().toLowerCase().contains(key)) {
-                System.out.println("  " + events[i].getSummary());
-                found++;
-            }
-        }
-        return found;
-    }
-
-    /** Overloaded version: search by maximum fee instead of keyword. */
-    public int searchEvents(Event[] events, int count, double maxFee) {
-        int found = 0;
-        for (int i = 0; i < count; i++) {
-            boolean published = events[i].getStatus().equals("OPEN") || events[i].getStatus().equals("FULL");
-            if (published && events[i].getFee() <= maxFee) {
-                System.out.println("  " + events[i].getSummary());
-                found++;
-            }
-        }
-        return found;
-    }
+    // Note: Event search moved to service.EventService + SearchCriteria (SRP & OCP).
 
     /** FR-13: rate an attended event (1-5 stars). */
     public boolean submitFeedback(Event event, int feedbackId, int stars, String comment) {
         Feedback f = new Feedback(feedbackId, stars, comment, getName());
         if (!f.validate()) {
-            System.out.println("  Feedback rejected: " + f.getValidationMessage());
+            lastFeedbackMessage = f.getValidationMessage();
             return false;
         }
         f.save();
         event.addFeedback(f);
+        lastFeedbackMessage = "OK";
         return true;
     }
+
+    public String getLastFeedbackMessage() { return lastFeedbackMessage; }
 
     // ---------- getters / setters ----------
 

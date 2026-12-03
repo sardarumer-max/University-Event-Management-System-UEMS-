@@ -1,6 +1,6 @@
 package model;
 
-/** Administrator (Student Affairs) - approves/rejects events and generates reports (FR-04, FR-14). */
+/** Administrator (Student Affairs) - approves/rejects events (FR-04). Reporting moved to ReportService (SRP). */
 public class Administrator extends User {
 
     private String officeName;
@@ -47,23 +47,6 @@ public class Administrator extends User {
         e.getVenue().release(e.getEventId());
         decisionsMade++;
         return true;
-    }
-
-    /** FR-14: participation and revenue report (array is passed). */
-    public String generateReport(Event[] events, int count) {
-        String report = "PARTICIPATION & REVENUE REPORT\n";
-        double totalRevenue = 0;
-        int totalSeats = 0;
-        for (int i = 0; i < count; i++) {
-            double revenue = events[i].getSeatsTaken() * events[i].getFee();   // arithmetic
-            totalRevenue = totalRevenue + revenue;
-            totalSeats += events[i].getSeatsTaken();
-            report += "  " + events[i].getTitle() + ": " + events[i].getSeatsTaken() + "/"
-                    + events[i].getCapacity() + " seats (" + events[i].getOccupancyPercent()
-                    + "%), revenue Rs " + revenue + ", rating " + events[i].getAverageRating() + "\n";
-        }
-        report += "  TOTAL: " + totalSeats + " participants, Rs " + totalRevenue;
-        return report;
     }
 
     public String getOfficeName() { return officeName; }
