@@ -4,7 +4,7 @@ package model;
  * <<boundary>> class standing in for the external payment gateway.
  * No real money is moved: the console demo passes a simulated wallet balance.
  */
-public class PaymentGateway {
+public class PaymentGateway implements PaymentProcessor {
 
     private String merchantId;
     private String apiUrl;

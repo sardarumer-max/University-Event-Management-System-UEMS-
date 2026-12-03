@@ -9,22 +9,22 @@ public class Payment {
     private String transactionRef;
     private int attempts;
     private Registration registration;   // one-way association "pays for"
-    private PaymentGateway gateway;      // association "processed via"
+    private PaymentProcessor processor;  // DIP: depends on abstraction, not concrete gateway
 
-    public Payment(int paymentId, Registration registration, double amount, PaymentGateway gateway) {
+    public Payment(int paymentId, Registration registration, double amount, PaymentProcessor processor) {
         this.paymentId = paymentId;
         this.registration = registration;
         this.amount = amount;
-        this.gateway = gateway;
+        this.processor = processor;
         this.status = "PENDING";
         this.transactionRef = "";
         this.attempts = 0;
     }
 
-    /** One payment attempt through the gateway. walletBalance simulates the student's account. */
+    /** One payment attempt through the processor. walletBalance simulates the student's account. */
     public boolean process(double walletBalance) {
         attempts++;
-        String ref = gateway.charge(amount, "REG-" + registration.getRegId(), walletBalance);
+        String ref = processor.charge(amount, "REG-" + registration.getRegId(), walletBalance);
         if (ref != null) {
             transactionRef = ref;
             status = "PAID";
@@ -36,7 +36,7 @@ public class Payment {
 
     /** FR-09: refund a paid fee. */
     public boolean refund() {
-        if (status.equals("PAID") && gateway.refund(transactionRef)) {
+        if (status.equals("PAID") && processor.refund(transactionRef)) {
             status = "REFUNDED";
             return true;
         }
